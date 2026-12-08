@@ -220,7 +220,7 @@ rollback by deactivation, and channels. It mints device tokens with
 
 ## Current production state
 
-As of 2026-12-08:
+As of 2026-12-08 (evening):
 
 - The server checkout is at `main`, clean. The firmware OTA work is
   committed, and plain `git pull` + rebuild deploys work again.
@@ -230,13 +230,19 @@ As of 2026-12-08:
 - Rollback points: image `eink-llss:pre-ota` (pre-OTA code; it tolerates
   the `007` schema), backup
   `/mnt/nvmepool/docker/eink/backups/eink_llss_pre_ota_20261208.sql.gz`.
-- Database at `007_firmware_ota`. Releases:
-  - `0.3.0` (beta): the first field release, active;
+- Database at `007_firmware_ota`. Releases (all `beta`):
+  - `0.3.2`: battery support (power monitor, low/critical warnings, idle
+    polling on battery) and the OTA fix that marks the test boot only at
+    the install reboot. Active, newest;
+  - `0.3.1`: WiFi supervisor (setup AP only after 15 min). Active;
+  - `0.3.0`: the first field release. Active;
   - `0.2.1` and `0.2.2`: bench test images with fast timings, inactive.
 
-  Keep them inactive.
+  Keep the `0.2.x` images inactive.
 - Devices:
-  - bench board `dev_7380c1e5ca58` is on `beta`;
+  - bench board `dev_7380c1e5ca58` is on `beta`, running 0.3.1. Its false
+    `0.3.1` revert (caused by a USB reflash, see the firmware's
+    docs/OTA.md) was cleared on 2026-12-08;
   - Kit2 `dev_b3fa62b2e213` (on pcut) was USB-migrated to MCUboot + 0.3.0
-    and is on `none`;
+    and is on `beta`;
   - every other device is on `none`.
