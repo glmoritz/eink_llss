@@ -43,8 +43,11 @@ Two checks happen before MCUboot's:
 | LLSS upload | MCUboot magic, header + body fit in the file, TLV area present (signed), build number 0 |
 | Device, after download | SHA-256 of the whole slot equals the `sha256` LLSS offered |
 
-**The signing key must be backed up.** If it is lost, no shipped device can
-ever be updated again.
+**The signing key** is `keys/mcuboot-ecdsa-p256.pem` in the firmware repo
+(not in git). Its backup is Guilherme's personal KeePass, entry
+**"Key firmware LLSS"**. If it were lost, no shipped device could ever be
+updated again. A newly generated key is no substitute: devices refuse images
+signed with it.
 
 ## Data model
 

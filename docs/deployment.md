@@ -222,19 +222,21 @@ rollback by deactivation, and channels. It mints device tokens with
 
 As of 2026-12-08:
 
-- Running image `eink-llss:ota-20261208`. It was **built from a working
-  tree that is not committed yet** (firmware OTA, constraints) and loaded
-  onto the server with `docker save | docker load`.
-- The server's git checkout is still at `3255a8a`, with one local
-  modification: `deploy/compose.yml` (the firmware volume). It also has an
-  untracked `firmware/` directory holding the images.
-  **Before the next `git pull`:** commit and push the OTA work, then on the
-  server run `git checkout deploy/compose.yml && git pull`. The pushed
-  `compose.yml` has the same volume, and `.gitignore` covers `firmware/`.
+- The server checkout is at `main`, clean. The firmware OTA work is
+  committed, and plain `git pull` + rebuild deploys work again.
+- The running image `eink-llss:ota-20261208` was built from that same code
+  before it was committed, and loaded with `docker save | docker load`. The
+  next rebuild replaces it with an identical package set (constraints).
 - Rollback points: image `eink-llss:pre-ota` (pre-OTA code; it tolerates
   the `007` schema), backup
   `/mnt/nvmepool/docker/eink/backups/eink_llss_pre_ota_20261208.sql.gz`.
-- Database at `007_firmware_ota`. Test releases 0.2.1 and 0.2.2 (beta) are
-  **deactivated**. Bench board `dev_7380c1e5ca58` is on `beta` and runs
-  0.2.1, with `ota_reverted_version = 0.2.2` from the revert test. Every
-  other device is on `none`.
+- Database at `007_firmware_ota`. Releases:
+  - `0.3.0` (beta): the first field release, active;
+  - `0.2.1` and `0.2.2`: bench test images with fast timings, inactive.
+
+  Keep them inactive.
+- Devices:
+  - bench board `dev_7380c1e5ca58` is on `beta`;
+  - Kit2 `dev_b3fa62b2e213` (on pcut) was USB-migrated to MCUboot + 0.3.0
+    and is on `none`;
+  - every other device is on `none`.
