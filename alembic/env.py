@@ -87,6 +87,10 @@ def run_migrations_online() -> None:
     with connectable.connect() as connection:
         # Set search_path to include our schema
         connection.execute(text(f"SET search_path TO {SCHEMA_NAME}"))
+        # SQLAlchemy 2.x autobegins a transaction on that execute(). Alembic
+        # then sees "already in a transaction", never commits, and every
+        # stamp/upgrade is rolled back silently when the connection closes.
+        connection.commit()
 
         context.configure(
             connection=connection,

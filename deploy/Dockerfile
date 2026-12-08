@@ -18,8 +18,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 WORKDIR /app
 
-COPY requirements.txt ./
-RUN pip install --upgrade pip && pip install -r requirements.txt
+COPY requirements.txt deploy/constraints.txt ./
+# constraints.txt = the exact package set production runs; see its header.
+RUN pip install --upgrade pip && pip install -r requirements.txt -c constraints.txt
 
 # Contents of app/ land in /app, matching the dev invocation `cd app && uvicorn main:app`.
 COPY app/ ./
