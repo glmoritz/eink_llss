@@ -22,6 +22,11 @@ services:
       - ../.env
     environment:
       - PORT=80
+      - FIRMWARE_DIR=/data/firmware
+    volumes:
+      # Signed OTA images (routers/firmware.py). Rows in firmware_releases
+      # point at these files: without the volume they vanish on recreate.
+      - ../firmware:/data/firmware
     networks:
       internal_containers:
         ipv4_address: 172.30.0.46

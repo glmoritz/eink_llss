@@ -18,6 +18,8 @@ from routers import (
     debug_router,
     device_auth_router,
     devices_router,
+    firmware_admin_router,
+    firmware_device_router,
     instances_router,
 )
 
@@ -55,6 +57,8 @@ api_router.include_router(admin_router)
 api_router.include_router(debug_router)
 api_router.include_router(device_auth_router)
 api_router.include_router(devices_router)
+api_router.include_router(firmware_device_router)
+api_router.include_router(firmware_admin_router)
 api_router.include_router(instances_router)
 app.include_router(api_router)
 

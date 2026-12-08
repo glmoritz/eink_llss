@@ -320,6 +320,8 @@ class DeviceWithInstances(BaseModel):
     assigned_instances: List[str] = Field(default_factory=list)
     last_seen_at: Optional[datetime] = None
     created_at: Optional[datetime] = None
+    update_channel: Optional[str] = None
+    ota_reverted_version: Optional[str] = None
 
 
 # HLSS Initialization Models (for server-to-server communication)

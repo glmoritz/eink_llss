@@ -205,3 +205,6 @@ cython_debug/
 marimo/_static/
 marimo/_lsp/
 __marimo__/
+
+# OTA images uploaded to a local/dev instance (deploy volume)
+firmware/

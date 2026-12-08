@@ -134,6 +134,15 @@ class Device(Base):
     )
     last_seen_at = Column(DateTime(timezone=True), nullable=True)
 
+    # Firmware update (OTA). See routers/firmware.py.
+    # update_channel: "stable" | "beta" | "none". "none" = never offered an
+    # update (bench/dev units running USB-flashed builds).
+    update_channel = Column(String(20), nullable=False, default="stable")
+    # Last version this device reported booting back out of (MCUboot revert).
+    # Never offered again to this device until an admin clears it.
+    ota_reverted_version = Column(String(50), nullable=True)
+    firmware_reported_at = Column(DateTime(timezone=True), nullable=True)
+
     def to_dict(self) -> dict:
         """Convert to dictionary for API responses."""
         return {
@@ -354,3 +363,38 @@ class InputEvent(Base):
     created_at = Column(
         DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), index=True
     )
+
+
+class FirmwareRelease(Base):
+    """A signed MCUboot application image that devices can be updated to.
+
+    The file is stored on disk (FIRMWARE_DIR); the row carries what the
+    device needs to fetch and check it. The newest active release of a
+    channel is that channel's target.
+    """
+
+    __tablename__ = "firmware_releases"
+    __table_args__ = {"schema": SCHEMA}
+
+    id = Column(Integer, primary_key=True, index=True)
+    version = Column(String(50), unique=True, nullable=False, index=True)
+    channel = Column(String(20), nullable=False, default="stable", index=True)
+    size = Column(Integer, nullable=False)
+    sha256 = Column(String(64), nullable=False)
+    file_name = Column(String(200), nullable=False)
+    notes = Column(Text, nullable=True)
+    is_active = Column(Boolean, nullable=False, default=True)
+    created_at = Column(
+        DateTime(timezone=True), default=lambda: datetime.now(timezone.utc)
+    )
+
+    def to_dict(self) -> dict:
+        return {
+            "version": self.version,
+            "channel": self.channel,
+            "size": self.size,
+            "sha256": self.sha256,
+            "notes": self.notes,
+            "is_active": self.is_active,
+            "created_at": self.created_at.isoformat() if self.created_at else None,
+        }

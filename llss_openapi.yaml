@@ -67,6 +67,10 @@ tags:
     description: Logical and rendered frames
   - name: Inputs
     description: Button and input events
+  - name: Firmware
+    description: >
+      Firmware update over the air (OTA). The device checks for an offer and
+      downloads a signed MCUboot image in slices. See docs/firmware-ota.md.
   - name: Admin
     description: Administrative endpoints for device and instance management
 
@@ -454,6 +458,114 @@ paths:
               schema:
                 $ref: "#/components/schemas/InputProcessResponse"
 
+  /devices/{device_id}/firmware:
+    get:
+      tags: [Firmware]
+      summary: Report the running firmware and get the update offer
+      description: >
+        Called by the device at boot and then periodically. Records `current`
+        as the device's firmware version. `reverted` reports a version MCUboot
+        just rolled back out of; LLSS stores it and never offers that version
+        to this device again until an admin clears it.
+
+        The offer is the newest active release on the device's update channel
+        (`stable` takes stable releases, `beta` takes beta or stable, `none`
+        takes nothing), unless it equals `current` or the reverted version.
+
+        Absent fields are omitted, never `null`: the device's JSON parser
+        accepts missing fields but not nulls.
+      parameters:
+        - name: device_id
+          in: path
+          required: true
+          description: Must be the device the access token was issued to (else 403).
+          schema:
+            type: string
+        - name: current
+          in: query
+          required: true
+          description: Running firmware version, "M.m.r" (APP_VERSION_STRING).
+          schema:
+            type: string
+            maxLength: 50
+            example: "0.2.0"
+        - name: reverted
+          in: query
+          required: false
+          description: Version the device tried and MCUboot reverted out of.
+          schema:
+            type: string
+            maxLength: 50
+      responses:
+        "200":
+          description: Update offer (or none)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FirmwareOffer"
+        "401":
+          description: Access token missing or invalid
+        "403":
+          description: Token belongs to another device
+        "404":
+          description: Device not found
+
+  /devices/{device_id}/firmware/{version}/data:
+    get:
+      tags: [Firmware]
+      summary: Download one slice of a release image
+      description: >
+        Returns bytes [offset, offset+length) of the signed image of an
+        active release. The device downloads in slices (16 KiB by default), so
+        a dropped connection costs one slice. Uses query parameters rather
+        than a Range header to keep the device's HTTP client simple. The last
+        slice may be shorter than `length`.
+      parameters:
+        - name: device_id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: version
+          in: path
+          required: true
+          schema:
+            type: string
+            example: "0.2.1"
+        - name: offset
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+        - name: length
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 65536
+            default: 65536
+      responses:
+        "200":
+          description: Image bytes
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+        "403":
+          description: Token belongs to another device
+        "404":
+          description: >
+            No such active release. Also returned once a release has been
+            deactivated: the device aborts the download.
+        "416":
+          description: Offset is past the end of the image
+        "500":
+          description: Release file missing from FIRMWARE_DIR
+
   /instances:
     post:
       tags: [Instances]
@@ -741,6 +853,162 @@ paths:
                   auth_status:
                     type: string
                     example: "authorized"
+        "404":
+          description: Device not found
+
+  /admin/firmware:
+    get:
+      tags: [Admin, Firmware]
+      summary: List firmware releases, newest first
+      responses:
+        "200":
+          description: Releases
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FirmwareRelease"
+    post:
+      tags: [Admin, Firmware]
+      summary: Upload a signed firmware image as a new release
+      description: >
+        Takes `zephyr.signed.bin` (the MCUboot image, not `zephyr.bin`). The
+        version is read from the MCUboot image header, never typed in. Refused
+        (422): not an MCUboot image, truncated, unsigned (no TLV area), or a
+        non-zero build number (devices report "M.m.r" only, so a build number
+        would make them look permanently out of date). A duplicate version is
+        refused with 409. The release is active as soon as it is uploaded.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                channel:
+                  type: string
+                  enum: [stable, beta]
+                  default: stable
+                notes:
+                  type: string
+      responses:
+        "201":
+          description: Release created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FirmwareRelease"
+        "409":
+          description: A release with this version already exists
+        "422":
+          description: Invalid image or channel
+
+  /admin/firmware/{version}:
+    patch:
+      tags: [Admin, Firmware]
+      summary: Activate/deactivate a release or move it to another channel
+      description: >
+        Deactivating a release pulls it: devices are no longer offered it,
+        downloads of it return 404, and devices running it are offered the
+        newest remaining active release on their channel. Moving a beta
+        release to `stable` promotes it.
+      parameters:
+        - name: version
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                is_active:
+                  type: boolean
+                channel:
+                  type: string
+                  enum: [stable, beta]
+      responses:
+        "200":
+          description: Updated release
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FirmwareRelease"
+        "404":
+          description: No such release
+        "422":
+          description: Invalid channel
+
+  /admin/devices/{device_id}/update-channel:
+    post:
+      tags: [Admin, Firmware]
+      summary: Set which release channel a device updates from
+      parameters:
+        - name: device_id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [channel]
+              properties:
+                channel:
+                  type: string
+                  enum: [stable, beta, none]
+      responses:
+        "200":
+          description: Channel set
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  device_id:
+                    type: string
+                  update_channel:
+                    type: string
+        "404":
+          description: Device not found
+        "422":
+          description: Invalid channel
+
+  /admin/devices/{device_id}/clear-ota-revert:
+    post:
+      tags: [Admin, Firmware]
+      summary: Let a version this device reverted out of be offered again
+      parameters:
+        - name: device_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Revert cleared
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  device_id:
+                    type: string
+                  cleared:
+                    type: string
+                    nullable: true
+                    description: The version that was blocked, if any
         "404":
           description: Device not found
 
@@ -1194,6 +1462,48 @@ components:
         auth_status:
           type: string
           enum: [pending]
+        created_at:
+          type: string
+          format: date-time
+
+    FirmwareOffer:
+      type: object
+      description: Answer to a device's firmware check. Fields are omitted, never null.
+      required: [update]
+      properties:
+        update:
+          type: boolean
+        version:
+          type: string
+          description: Present when update is true
+          example: "0.2.1"
+        size:
+          type: integer
+          description: Image size in bytes
+          example: 1538892
+        sha256:
+          type: string
+          description: Lowercase hex SHA-256 of the whole image; the device verifies slot1 against it
+          example: "77352f23247a318f6043633889da502f2ffc270d2a0c04b2b4529185452f7c9b"
+
+    FirmwareRelease:
+      type: object
+      properties:
+        version:
+          type: string
+          example: "0.2.1"
+        channel:
+          type: string
+          enum: [stable, beta]
+        size:
+          type: integer
+        sha256:
+          type: string
+        notes:
+          type: string
+          nullable: true
+        is_active:
+          type: boolean
         created_at:
           type: string
           format: date-time

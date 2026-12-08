@@ -37,6 +37,10 @@ The project targets **e-Ink displays** with support for partial refresh, server-
 * Pluggable, multi-instance application model (HLSS)
 * Long-term maintainability and evolvability
 
+**Documentation:** [`docs/`](docs/README.md). It covers the admin API,
+firmware OTA (`docs/firmware-ota.md`) and deployment and operations
+(`docs/deployment.md`).
+
 This project is opinionated by design and optimized for reliability, simplicity on embedded hardware, and rapid iteration on the server side.
 # eink_llss
 Low-level backend for e-Ink terminals with server-side rendering and pluggable applications.

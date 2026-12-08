@@ -909,6 +909,8 @@ async def list_devices(
                 assigned_instances=assigned_instances,
                 last_seen_at=dev.last_seen_at,
                 created_at=dev.created_at,
+                update_channel=dev.update_channel,
+                ota_reverted_version=dev.ota_reverted_version,
             )
         )
 
@@ -948,6 +950,8 @@ async def get_device(
         assigned_instances=assigned_instances,
         last_seen_at=dev.last_seen_at,
         created_at=dev.created_at,
+        update_channel=dev.update_channel,
+        ota_reverted_version=dev.ota_reverted_version,
     )
 
 

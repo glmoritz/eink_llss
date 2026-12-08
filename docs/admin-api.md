@@ -299,6 +299,70 @@ DELETE /admin/devices/{device_id}/instances/{instance_id}
 POST /admin/devices/{device_id}/set-active-instance?instance_id={instance_id}
 ```
 
+#### Device firmware fields
+
+`GET /admin/devices` and `GET /admin/devices/{device_id}` also return:
+
+| Field | Meaning |
+|---|---|
+| `firmware_version` | Last version the device reported, updated on every firmware check |
+| `update_channel` | `stable`, `beta` or `none`: which OTA releases this device takes |
+| `ota_reverted_version` | Last version the device rolled back out of; not offered to it again until cleared |
+
+#### Set Update Channel
+```http
+POST /admin/devices/{device_id}/update-channel
+Content-Type: application/json
+
+{ "channel": "beta" }        // stable | beta | none
+```
+
+#### Clear OTA Revert
+```http
+POST /admin/devices/{device_id}/clear-ota-revert
+```
+
+Allows the device's `ota_reverted_version` to be offered again. Returns
+`{"device_id": ..., "cleared": "<version or null>"}`.
+
+---
+
+### Firmware Releases (OTA)
+
+Full description, flow and runbooks: [firmware-ota.md](firmware-ota.md).
+
+#### Upload Release
+```http
+POST /admin/firmware
+Content-Type: multipart/form-data
+
+file=<zephyr.signed.bin>   // required: signed MCUboot image
+channel=beta               // stable (default) | beta
+notes=<text>               // optional
+```
+
+The version is read from the image header. **The release is active (offered)
+as soon as it is uploaded.** Returns `201` with the release; `409` for a
+version that already exists; `422` for an image that is not MCUboot,
+truncated, unsigned, or has a non-zero build number.
+
+#### List Releases
+```http
+GET /admin/firmware
+```
+
+Newest first: `version`, `channel`, `size`, `sha256`, `notes`, `is_active`,
+`created_at`.
+
+#### Update Release
+```http
+PATCH /admin/firmware/{version}
+Content-Type: application/json
+
+{ "is_active": false }       // pull it: devices get the previous active release
+{ "channel": "stable" }      // promote from beta
+```
+
 ---
 
 ### System Status
