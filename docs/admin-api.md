@@ -120,7 +120,7 @@ From this point:
 4. The device fetches frames via `/devices/{device_id}/frames/{frame_id}`
 5. Button presses are sent via `/devices/{device_id}/inputs`
 6. LLSS forwards inputs to the active HLSS instance
-7. HL_LEFT/HL_RIGHT buttons switch between assigned instances
+7. A long press of BTN_12/BTN_13 (◀/▶) switches between assigned instances
 
 ---
 
@@ -488,13 +488,13 @@ Devices can send these button events:
 
 | Button | Description |
 |--------|-------------|
-| `BTN_1` - `BTN_8` | Application-specific buttons |
-| `ENTER` | Confirm/Select |
-| `ESC` | Cancel/Back |
-| `HL_LEFT` | Switch to previous instance (handled by LLSS) |
-| `HL_RIGHT` | Switch to next instance (handled by LLSS) |
+| `BTN_1` - `BTN_8` | Bottom row, application keys |
+| `BTN_11` - `BTN_16` | Top row cells 2..7, application keys (11 = app menu, 12/13 = ◀/▶) |
 
-`HL_LEFT` and `HL_RIGHT` are handled by LLSS for screen switching and are not forwarded to HLSS.
+Keys are named by position. `BTN_9` (top cell 0) has no key and `BTN_10` (cell 1) is the
+device's local menu key, so neither is ever sent. A `LONG_PRESS` of `BTN_12` / `BTN_13`
+switches to the previous / next assigned instance when the device has more than one;
+LLSS consumes it. With a single instance it is forwarded to HLSS like any press.
 
 ---
 

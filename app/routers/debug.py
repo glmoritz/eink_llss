@@ -126,82 +126,15 @@ async def debug_emulator(request: Request) -> HTMLResponse:
             position: relative;
         }}
         
-        .emulator-header {{
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            margin-bottom: 15px;
+        .top-buttons {{
+            margin: 0 0 15px 0;
         }}
-        
-        /* Context buttons (top left) */
-        .context-buttons {{
-            display: flex;
-            gap: 8px;
+
+        .top-buttons .bottom-btn:disabled {{
+            opacity: 0.35;
+            cursor: default;
         }}
-        
-        .context-btn {{
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            border: none;
-            background: linear-gradient(145deg, #3a3a3a, #252525);
-            color: #888;
-            font-size: 0.7rem;
-            cursor: pointer;
-            box-shadow: 2px 2px 5px rgba(0,0,0,0.3), -1px -1px 3px rgba(255,255,255,0.05);
-            transition: all 0.1s;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }}
-        
-        .context-btn:hover {{
-            background: linear-gradient(145deg, #454545, #2a2a2a);
-            color: #00d9ff;
-        }}
-        
-        .context-btn:active {{
-            box-shadow: inset 2px 2px 5px rgba(0,0,0,0.3);
-            transform: scale(0.95);
-        }}
-        
-        /* Navigation buttons (top right) */
-        .nav-buttons {{
-            display: flex;
-            gap: 8px;
-        }}
-        
-        .nav-btn {{
-            width: 50px;
-            height: 40px;
-            border-radius: 8px;
-            border: none;
-            font-size: 0.75rem;
-            font-weight: bold;
-            cursor: pointer;
-            box-shadow: 2px 2px 5px rgba(0,0,0,0.3), -1px -1px 3px rgba(255,255,255,0.05);
-            transition: all 0.1s;
-        }}
-        
-        .nav-btn.esc {{
-            background: linear-gradient(145deg, #c0392b, #922b21);
-            color: #fff;
-        }}
-        
-        .nav-btn.enter {{
-            background: linear-gradient(145deg, #27ae60, #1e8449);
-            color: #fff;
-        }}
-        
-        .nav-btn:hover {{
-            filter: brightness(1.1);
-        }}
-        
-        .nav-btn:active {{
-            box-shadow: inset 2px 2px 5px rgba(0,0,0,0.3);
-            transform: scale(0.95);
-        }}
-        
+
         /* Screen */
         .screen-container {{
             background: #1a1a1a;
@@ -542,8 +475,8 @@ async def debug_emulator(request: Request) -> HTMLResponse:
         const BUTTONS = {{
             BTN_1: 'BTN_1', BTN_2: 'BTN_2', BTN_3: 'BTN_3', BTN_4: 'BTN_4',
             BTN_5: 'BTN_5', BTN_6: 'BTN_6', BTN_7: 'BTN_7', BTN_8: 'BTN_8',
-            ENTER: 'ENTER', ESC: 'ESC',
-            HL_LEFT: 'HL_LEFT', HL_RIGHT: 'HL_RIGHT'
+            BTN_11: 'BTN_11', BTN_12: 'BTN_12', BTN_13: 'BTN_13',
+            BTN_14: 'BTN_14', BTN_15: 'BTN_15', BTN_16: 'BTN_16'
         }};
         
         async function loadDevices() {{
@@ -774,15 +707,17 @@ async def debug_emulator(request: Request) -> HTMLResponse:
         function showEmulator() {{
             document.getElementById('emulator-container').innerHTML = `
                 <div class="emulator">
-                    <div class="emulator-header">
-                        <div class="context-buttons">
-                            <button class="context-btn" onclick="sendButton('HL_LEFT')" title="Context Left">◀</button>
-                            <button class="context-btn" onclick="sendButton('HL_RIGHT')" title="Context Right">▶</button>
-                        </div>
-                        <div class="nav-buttons">
-                            <button class="nav-btn esc" onclick="sendButton('ESC')">ESC</button>
-                            <button class="nav-btn enter" onclick="sendButton('ENTER')">ENT</button>
-                        </div>
+                    <!-- Top row, by position: cell 0 has no key, cell 1 is the
+                         device-local menu key (never sent), 11..16 are the app's. -->
+                    <div class="bottom-buttons top-buttons">
+                        <button class="bottom-btn" disabled title="No key">&nbsp;</button>
+                        <button class="bottom-btn" disabled title="Device menu (local only)">▾</button>
+                        <button class="bottom-btn" onclick="sendButton('BTN_11')">11</button>
+                        <button class="bottom-btn" onclick="sendButton('BTN_12')">12</button>
+                        <button class="bottom-btn" onclick="sendButton('BTN_13')">13</button>
+                        <button class="bottom-btn" onclick="sendButton('BTN_14')">14</button>
+                        <button class="bottom-btn" onclick="sendButton('BTN_15')">15</button>
+                        <button class="bottom-btn" onclick="sendButton('BTN_16')">16</button>
                     </div>
                     
                     <div class="screen-container">

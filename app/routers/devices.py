@@ -27,6 +27,8 @@ from dependencies import get_current_device
 from hlss_service import HLSSService
 from models import (
     ButtonType,
+    SWITCH_NEXT,
+    SWITCH_PREV,
     DeviceAction,
     DeviceRegistration,
     DeviceRegistrationResponse,
@@ -497,8 +499,8 @@ async def submit_input(
     Sends button presses or other input events from the device to LLSS.
     LLSS routes them to the active HLSS instance.
 
-    Special handling for HL_LEFT and HL_RIGHT buttons to switch between
-    assigned HLSS instances.
+    A LONG_PRESS of BTN_12 / BTN_13 (every app's ◀ / ▶ key) switches
+    between assigned HLSS instances.
     """
     # Get device to find active instance
     device = db.query(Device).filter(Device.device_id == device_id).first()
@@ -520,7 +522,7 @@ async def submit_input(
     )
     db.add(input_event)
 
-    # Instance-switching on HL_LEFT/HL_RIGHT LONG_PRESS is only useful
+    # Instance-switching on a ◀/▶ (BTN_12/BTN_13) LONG_PRESS is only useful
     # when the device has more than one assigned instance to cycle
     # through. With a single assignment the cycle is a no-op AND the
     # press never reaches HLSS — which means app-level handlers (e.g.
@@ -528,7 +530,7 @@ async def submit_input(
     # the LLSS-side switch in the single-instance case and let the event
     # forward normally to HLSS.
     if (
-        event.button in (ButtonType.HL_LEFT, ButtonType.HL_RIGHT)
+        event.button in (SWITCH_PREV, SWITCH_NEXT)
         and event.event_type == EventType.LONG_PRESS
     ):
         assigned_count = (
@@ -633,7 +635,7 @@ async def _handle_screen_switch(
     device: Device,
     button: ButtonType,
 ) -> None:
-    """Handle HL_LEFT/HL_RIGHT to switch between assigned instances."""
+    """Handle a ◀/▶ long press: switch between assigned instances."""
     # Get all assigned instances for this device
     mappings = (
         db.query(DeviceInstanceMap)
@@ -660,9 +662,9 @@ async def _handle_screen_switch(
         return
 
     # Calculate new index
-    if button == ButtonType.HL_LEFT:
+    if button == SWITCH_PREV:
         new_index = (current_index - 1) % len(instance_ids)
-    else:  # HL_RIGHT
+    else:  # SWITCH_NEXT
         new_index = (current_index + 1) % len(instance_ids)
 
     new_instance_id = instance_ids[new_index]

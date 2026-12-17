@@ -237,17 +237,13 @@ components:
 
               - slot 0 (btn9)  : no hardware, never pressed
               - slot 1 (btn10) : LOCAL menu trigger (device-side overlay)
-              - slot 2 (btn11) : local-only, free for app rendering
-              - slot 3 (btn12) : local-only, free for app rendering
-              - slot 4 (btn13) : HL_LEFT
-              - slot 5 (btn14) : HL_RIGHT
-              - slot 6 (btn15) : ENTER
-              - slot 7 (btn16) : ESC
+              - slots 2..7 (BTN_11..BTN_16) : the app's six keys
 
-            Local-only keys (btn10..btn12) never reach HLSS; HLSS draws
-            those slots however it likes (typically slot 1 hosts a small
-            menu-affordance icon, slots 2-3 hold the screen title). Only
-            slots 4-7 receive HLSS-relayed press events.
+            The device draws slots 0-1 itself (battery, menu chevron) over the
+            frame, and BTN_10 never reaches HLSS. Slots 2-7 forward to HLSS
+            like the bottom row; by convention BTN_11 is the app's menu and
+            BTN_12/BTN_13 are previous/next (a long press of those switches
+            instance, in LLSS).
           properties:
             width:
               type: integer
@@ -315,10 +311,12 @@ components:
             - BTN_6
             - BTN_7
             - BTN_8
-            - ENTER
-            - ESC
-            - HL_LEFT
-            - HL_RIGHT
+            - BTN_11
+            - BTN_12
+            - BTN_13
+            - BTN_14
+            - BTN_15
+            - BTN_16
         event_type:
           type: string
           enum: [PRESS, LONG_PRESS, RELEASE]

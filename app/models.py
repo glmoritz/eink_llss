@@ -20,10 +20,20 @@ class ButtonType(str, Enum):
     BTN_6 = "BTN_6"
     BTN_7 = "BTN_7"
     BTN_8 = "BTN_8"
-    ENTER = "ENTER"
-    ESC = "ESC"
-    HL_LEFT = "HL_LEFT"
-    HL_RIGHT = "HL_RIGHT"
+    # Top row, by position. BTN_9 (cell 0) has no key and BTN_10 (cell 1) is
+    # the device's menu key, so neither is ever sent; BTN_11..BTN_16 are the
+    # app's six keys on cells 2..7.
+    BTN_11 = "BTN_11"
+    BTN_12 = "BTN_12"
+    BTN_13 = "BTN_13"
+    BTN_14 = "BTN_14"
+    BTN_15 = "BTN_15"
+    BTN_16 = "BTN_16"
+
+
+# A LONG_PRESS of the apps' ◀ / ▶ keys switches between assigned instances.
+SWITCH_PREV = ButtonType.BTN_12
+SWITCH_NEXT = ButtonType.BTN_13
 
 
 class EventType(str, Enum):

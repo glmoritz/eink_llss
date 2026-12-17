@@ -71,13 +71,12 @@ image.
 ## Button grid (fixed contract)
 
 - **Bottom strip:** 8 slots, `BTN_1..BTN_8`, left → right.
-- **Top strip:** 8 slots, but only the **outer two on each side are usable**
-  (slots 1–2 and 7–8) = the 4 user buttons `ENTER`, `ESC`, `HL_LEFT`, `HL_RIGHT`.
-  The middle 4 top slots are not usable and are left blank.
-- 12 usable buttons total, matching the device's physical layout. All forward to
-  LLSS as `InputEvent`s (`HL_LEFT`/`HL_RIGHT` are consumed by LLSS for instance
-  cycling). The device-local UI (menu/clock) is reached via long-press, not via
-  separate buttons.
+- **Top strip:** 8 slots, `BTN_9..BTN_16`, left → right. Slot 0 (`BTN_9`) has no
+  key; slot 1 (`BTN_10`) is the device's menu key, handled on the device and never
+  sent. Slots 2–7 (`BTN_11..BTN_16`) are the app's.
+- 14 app keys in all. All forward to LLSS as `InputEvent`s; a `LONG_PRESS` of
+  `BTN_12`/`BTN_13` is consumed by LLSS for instance cycling when the device has
+  more than one instance.
 
 ## Mapping decisions
 
